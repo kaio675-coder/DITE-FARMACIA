@@ -1,0 +1,1722 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Farmácia Plus | Gestão de Estoque</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" />
+  <style>
+    :root {
+      --bg: #f4f7fb;
+      --panel: #ffffff;
+      --panel-alt: #f8fbff;
+      --text: #16324f;
+      --muted: #68819d;
+      --primary: #1f6feb;
+      --primary-2: #2b7fff;
+      --accent: #17a673;
+      --danger: #e74c3c;
+      --warning: #f59e0b;
+      --border: #e3ebf4;
+      --shadow: 0 15px 35px rgba(15, 46, 84, 0.08);
+      --radius: 18px;
+      --radius-sm: 12px;
+    }
+
+    body.dark {
+      --bg: #07111f;
+      --panel: #0f172a;
+      --panel-alt: #121d33;
+      --text: #e9f2ff;
+      --muted: #8ea2b9;
+      --primary: #4ea4ff;
+      --primary-2: #4c84ff;
+      --accent: #29c97b;
+      --danger: #ff6f61;
+      --warning: #ffb347;
+      --border: #24324d;
+      --shadow: 0 18px 40px rgba(0, 0, 0, 0.35);
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: 'Inter', sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      transition: background .25s ease, color .25s ease;
+    }
+
+    button, input, select, textarea { font: inherit; }
+
+    .app-shell {
+      display: grid;
+      grid-template-columns: 280px 1fr;
+      min-height: 100vh;
+    }
+
+    .sidebar {
+      background: linear-gradient(180deg, #0f2b49 0%, #173e67 100%);
+      color: white;
+      padding: 24px 18px;
+      position: sticky;
+      top: 0;
+      height: 100vh;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 26px;
+      padding-bottom: 16px;
+      border-bottom: 1px solid rgba(255,255,255,0.16);
+    }
+
+    .brand-icon {
+      width: 48px; height: 48px; border-radius: 14px;
+      display: grid; place-items: center;
+      background: rgba(255,255,255,0.14);
+      font-size: 22px;
+    }
+
+    .brand h1 { font-size: 1rem; margin: 0; }
+    .brand p { margin: 2px 0 0; font-size: 0.8rem; color: rgba(255,255,255,0.7); }
+
+    .nav-list { display: flex; flex-direction: column; gap: 7px; }
+    .nav-btn {
+      width: 100%; text-align: left; border: none; background: transparent; color: white; padding: 12px 13px; border-radius: 12px; cursor: pointer; display: flex; align-items: center; gap: 10px; transition: background .2s ease, transform .2s ease;
+    }
+    .nav-btn:hover, .nav-btn.active { background: rgba(255,255,255,0.15); transform: translateX(2px); }
+
+    .main-panel { padding: 24px; }
+
+    .topbar {
+      background: var(--panel); border: 1px solid var(--border); border-radius: var(--radius); padding: 16px 20px; display: flex; justify-content: space-between; align-items: center; gap: 12px; box-shadow: var(--shadow); margin-bottom: 20px;
+    }
+
+    .topbar h2 { margin: 0; font-size: 1.1rem; }
+    .topbar .actions { display: flex; align-items: center; gap: 10px; }
+    .chip, .badge, .pill {
+      display: inline-flex; align-items: center; gap: 6px; padding: 8px 12px; border-radius: 999px; font-size: 0.84rem; font-weight: 600;
+    }
+    .chip { background: var(--panel-alt); color: var(--text); }
+    .badge.success { background: rgba(23,166,115,0.14); color: var(--accent); }
+    .badge.danger { background: rgba(231,76,60,0.14); color: var(--danger); }
+    .badge.warning { background: rgba(245,158,11,0.14); color: var(--warning); }
+    .badge.info { background: rgba(31,111,235,0.14); color: var(--primary); }
+
+    .section { display: none; }
+    .section.active { display: block; }
+
+    .grid { display: grid; gap: 16px; }
+    .cards { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+    .card {
+      background: var(--panel); border: 1px solid var(--border); border-radius: var(--radius); padding: 18px; box-shadow: var(--shadow);
+    }
+    .card .label { color: var(--muted); font-size: 0.9rem; }
+    .card .value { font-size: 1.45rem; font-weight: 700; margin-top: 6px; }
+    .card .sub { margin-top: 10px; color: var(--muted); font-size: 0.82rem; }
+
+    .panel {
+      background: var(--panel); border: 1px solid var(--border); border-radius: var(--radius); padding: 18px; box-shadow: var(--shadow);
+    }
+
+    .panel-header { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 12px; }
+    .panel-title { font-size: 1rem; font-weight: 700; }
+
+    .table-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; }
+    th, td { padding: 12px 10px; border-bottom: 1px solid var(--border); text-align: left; font-size: 0.92rem; }
+    th { color: var(--muted); font-weight: 600; cursor: pointer; }
+    tr:hover { background: var(--panel-alt); }
+
+    .btn { border: none; padding: 10px 14px; border-radius: 12px; cursor: pointer; display: inline-flex; align-items: center; gap: 8px; transition: transform .2s ease, box-shadow .2s ease; }
+    .btn:hover { transform: translateY(-1px); }
+    .btn.primary { background: var(--primary); color: white; }
+    .btn.success { background: var(--accent); color: white; }
+    .btn.danger { background: var(--danger); color: white; }
+    .btn.ghost { background: var(--panel-alt); color: var(--text); }
+    .btn.small { padding: 7px 10px; font-size: 0.84rem; }
+
+    .form-grid { display: grid; gap: 12px; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .form-grid .full { grid-column: 1 / -1; }
+    label { display: block; font-weight: 600; margin-bottom: 6px; color: var(--muted); font-size: 0.86rem; }
+    input, select, textarea {
+      width: 100%; padding: 11px 12px; border: 1px solid var(--border); border-radius: 12px; background: var(--panel-alt); color: var(--text);
+    }
+    textarea { min-height: 92px; resize: vertical; }
+
+    .stat-line { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+    .empty { text-align: center; color: var(--muted); padding: 24px 12px; }
+
+    .filters { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 12px; }
+    .filters input, .filters select { max-width: 220px; }
+
+    .status-badge {
+      display: inline-flex; align-items: center; padding: 7px 10px; border-radius: 999px; font-size: 0.8rem; font-weight: 700; white-space: nowrap;
+    }
+    .status-normal { background: rgba(23,166,115,0.14); color: var(--accent); }
+    .status-low { background: rgba(245,158,11,0.14); color: var(--warning); }
+    .status-zero { background: rgba(231,76,60,0.14); color: var(--danger); }
+    .status-expired { background: rgba(231,76,60,0.14); color: var(--danger); }
+    .status-warning { background: rgba(245,158,11,0.14); color: var(--warning); }
+
+    .modal {
+      position: fixed; inset: 0; background: rgba(7, 17, 31, 0.68); display: none; align-items: center; justify-content: center; padding: 20px; z-index: 1000;
+    }
+    .modal.open { display: flex; }
+    .modal-card {
+      width: min(950px, 100%); background: var(--panel); border: 1px solid var(--border); border-radius: 24px; padding: 22px; box-shadow: var(--shadow); max-height: 92vh; overflow: auto;
+    }
+    .modal-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; }
+    .close-btn { border: none; background: var(--panel-alt); width: 38px; height: 38px; border-radius: 50%; cursor: pointer; }
+
+    .toast-stack { position: fixed; right: 18px; bottom: 18px; display: flex; flex-direction: column; gap: 10px; z-index: 1100; }
+    .toast { padding: 12px 14px; border-radius: 12px; min-width: 260px; box-shadow: var(--shadow); background: var(--panel); border: 1px solid var(--border); color: var(--text); display: flex; align-items: center; gap: 10px; }
+    .toast.success { border-color: rgba(23,166,115,0.22); }
+    .toast.error { border-color: rgba(231,76,60,0.22); }
+
+    .chart-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+    .chart-card { height: 300px; }
+    .chart-card canvas { max-height: 260px; }
+
+    .pagination { display: flex; justify-content: flex-end; gap: 8px; margin-top: 12px; }
+    .page-btn { border: 1px solid var(--border); background: var(--panel-alt); color: var(--text); padding: 8px 11px; border-radius: 10px; cursor: pointer; }
+    .page-btn.active { background: var(--primary); color: white; border-color: var(--primary); }
+
+    .mini-list { display: flex; flex-direction: column; gap: 10px; }
+    .mini-item { padding: 12px 14px; border: 1px solid var(--border); border-radius: 12px; background: var(--panel-alt); }
+
+    @media (max-width: 1100px) {
+      .cards { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+      .chart-grid { grid-template-columns: 1fr; }
+    }
+
+    @media (max-width: 780px) {
+      .app-shell { grid-template-columns: 1fr; }
+      .sidebar { height: auto; position: static; }
+      .main-panel { padding: 16px; }
+      .cards { grid-template-columns: 1fr 1fr; }
+      .form-grid { grid-template-columns: 1fr; }
+      .topbar { flex-direction: column; align-items: flex-start; }
+    }
+
+    @media (max-width: 560px) {
+      .cards { grid-template-columns: 1fr; }
+      .panel-header { flex-direction: column; align-items: flex-start; }
+      .filters { flex-direction: column; }
+      .filters input, .filters select { max-width: none; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar">
+      <div class="brand">
+        <div class="brand-icon"><i class="fa-solid fa-pills"></i></div>
+        <div>
+          <h1>Farmácia Plus</h1>
+          <p>Gestão de estoque</p>
+        </div>
+      </div>
+      <nav class="nav-list">
+        <button class="nav-btn active" data-section="dashboard"><i class="fa-solid fa-table-columns"></i> Dashboard</button>
+        <button class="nav-btn" data-section="estoque"><i class="fa-solid fa-boxes-stacked"></i> Estoque</button>
+        <button class="nav-btn" data-section="medicamentos"><i class="fa-solid fa-capsules"></i> Medicamentos</button>
+        <button class="nav-btn" data-section="materiais"><i class="fa-solid fa-box"></i> Materiais</button>
+        <button class="nav-btn" data-section="entradas"><i class="fa-solid fa-arrow-down-long"></i> Entradas</button>
+        <button class="nav-btn" data-section="saidas"><i class="fa-solid fa-arrow-up-long"></i> Saídas</button>
+        <button class="nav-btn" data-section="movimentacoes"><i class="fa-solid fa-clock-rotate-left"></i> Movimentações</button>
+        <button class="nav-btn" data-section="validades"><i class="fa-solid fa-calendar-check"></i> Validades</button>
+        <button class="nav-btn" data-section="relatorios"><i class="fa-solid fa-chart-column"></i> Relatórios</button>
+        <button class="nav-btn" data-section="configuracoes"><i class="fa-solid fa-gear"></i> Configurações</button>
+      </nav>
+    </aside>
+
+    <main class="main-panel">
+      <div class="topbar">
+        <div>
+          <h2 id="pageTitle">Dashboard</h2>
+          <div class="stat-line">
+            <span class="chip" id="periodLabel">Visão anual</span>
+            <span class="chip">Modo: <span id="themeBadge">Claro</span></span>
+          </div>
+        </div>
+        <div class="actions">
+          <input id="globalSearch" placeholder="Buscar no estoque..." style="max-width:220px;" />
+          <select id="periodSelector" class="chip">
+            <option value="visao-anual">Visão anual</option>
+            <option value="Janeiro">Janeiro</option>
+            <option value="Fevereiro">Fevereiro</option>
+            <option value="Março">Março</option>
+            <option value="Abril">Abril</option>
+            <option value="Maio">Maio</option>
+            <option value="Junho">Junho</option>
+            <option value="Julho">Julho</option>
+            <option value="Agosto">Agosto</option>
+            <option value="Setembro">Setembro</option>
+            <option value="Outubro">Outubro</option>
+            <option value="Novembro">Novembro</option>
+            <option value="Dezembro">Dezembro</option>
+          </select>
+          <button class="btn ghost" id="themeToggle"><i class="fa-solid fa-moon"></i> Alternar tema</button>
+        </div>
+      </div>
+
+      <section class="section active" id="dashboardSection">
+        <div class="grid cards">
+          <div class="card">
+            <div class="label">Total de produtos</div>
+            <div class="value" id="cardTotalProdutos">0</div>
+            <div class="sub">Medicamentos ativos no cadastro</div>
+          </div>
+          <div class="card">
+            <div class="label">Estoque total</div>
+            <div class="value" id="cardEstoqueTotal">0</div>
+            <div class="sub">Unidades disponíveis no sistema</div>
+          </div>
+          <div class="card">
+            <div class="label">Entradas</div>
+            <div class="value" id="cardEntradas">0</div>
+            <div class="sub">No período selecionado</div>
+          </div>
+          <div class="card">
+            <div class="label">Saídas</div>
+            <div class="value" id="cardSaidas">0</div>
+            <div class="sub">No período selecionado</div>
+          </div>
+          <div class="card">
+            <div class="label">Estoque baixo</div>
+            <div class="value" id="cardEstoqueBaixo">0</div>
+            <div class="sub">Produtos abaixo do mínimo</div>
+          </div>
+          <div class="card">
+            <div class="label">Vencimentos</div>
+            <div class="value" id="cardVencimentos">0</div>
+            <div class="sub">Próximos do vencimento</div>
+          </div>
+        </div>
+
+        <div class="panel" style="margin-top:16px;">
+          <div class="panel-header">
+            <div class="panel-title">Alertas de Validade</div>
+            <button class="btn ghost small" onclick="showSection('validades')"><i class="fa-solid fa-arrow-right"></i> Ver todos</button>
+          </div>
+          <div id="alertasValidade"></div>
+        </div>
+
+        <div class="chart-grid" style="margin-top:16px;">
+          <div class="panel chart-card">
+            <div class="panel-header"><div class="panel-title">Entradas x Saídas</div></div>
+            <canvas id="chartEntradasSaidas"></canvas>
+          </div>
+          <div class="panel chart-card">
+            <div class="panel-header"><div class="panel-title">Produtos mais movimentados</div></div>
+            <canvas id="chartTopMovements"></canvas>
+          </div>
+          <div class="panel chart-card">
+            <div class="panel-header"><div class="panel-title">Estoque por categoria</div></div>
+            <canvas id="chartCategoria"></canvas>
+          </div>
+          <div class="panel chart-card">
+            <div class="panel-header"><div class="panel-title">Situação do estoque</div></div>
+            <canvas id="chartSituacao"></canvas>
+          </div>
+        </div>
+      </section>
+
+      <section class="section" id="estoqueSection">
+        <div class="panel">
+          <div class="panel-header">
+            <div class="panel-title">Tabela de Estoque</div>
+            <div class="actions">
+              <button class="btn ghost" onclick="openMedicineModal(null, 'medicamento')"><i class="fa-solid fa-plus"></i> Novo medicamento</button>
+              <button class="btn primary" onclick="openMedicineModal(null, 'material')"><i class="fa-solid fa-plus"></i> Novo material</button>
+            </div>
+          </div>
+          <div class="filters">
+            <input id="stockSearch" placeholder="Pesquisar por nome, código, lote, categoria ou localização..." />
+            <select id="stockFilter">
+              <option value="todos">Todos</option>
+              <option value="normal">Estoque normal</option>
+              <option value="baixo">Estoque baixo</option>
+              <option value="zero">Sem estoque</option>
+              <option value="proximo">Próximo do vencimento</option>
+              <option value="vencido">Vencido</option>
+            </select>
+            <select id="stockTypeFilter">
+              <option value="todos">Todos os tipos</option>
+              <option value="medicamento">Medicamentos</option>
+              <option value="material">Materiais</option>
+            </select>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Medicamento</th>
+                  <th>Estoque</th>
+                  <th>Mínimo</th>
+                  <th>Unidade</th>
+                  <th>Validade</th>
+                  <th>Lote</th>
+                  <th>Status</th>
+                  <th>Ações</th>
+                </tr>
+              </thead>
+              <tbody id="stockTableBody"></tbody>
+            </table>
+          </div>
+          <div class="pagination" id="stockPagination"></div>
+        </div>
+      </section>
+
+      <section class="section" id="medicamentosSection">
+        <div class="panel">
+          <div class="panel-header">
+            <div class="panel-title">Gerenciar Medicamentos</div>
+            <div class="actions">
+              <button class="btn ghost small" onclick="openImportModal()"><i class="fa-solid fa-file-import"></i> Importar Excel</button>
+              <button class="btn primary" onclick="openMedicineModal(null, 'medicamento')"><i class="fa-solid fa-plus"></i> Adicionar medicamento</button>
+            </div>
+          </div>
+          <div class="filters">
+            <input id="medicineSearch" placeholder="Buscar medicamento..." />
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Nome</th>
+                  <th>Código</th>
+                  <th>Categoria</th>
+                  <th>Estoque</th>
+                  <th>Mínimo</th>
+                  <th>Validade</th>
+                  <th>Status</th>
+                  <th>Ações</th>
+                </tr>
+              </thead>
+              <tbody id="medicineTableBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <section class="section" id="materiaisSection">
+        <div class="panel">
+          <div class="panel-header">
+            <div class="panel-title">Gerenciar Materiais</div>
+            <div class="actions">
+              <button class="btn primary" onclick="openMedicineModal(null, 'material')"><i class="fa-solid fa-plus"></i> Adicionar material</button>
+            </div>
+          </div>
+          <div class="filters">
+            <input id="materialSearch" placeholder="Buscar material..." />
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Nome</th>
+                  <th>Código</th>
+                  <th>Categoria</th>
+                  <th>Estoque</th>
+                  <th>Mínimo</th>
+                  <th>Validade</th>
+                  <th>Status</th>
+                  <th>Ações</th>
+                </tr>
+              </thead>
+              <tbody id="materialTableBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <section class="section" id="entradasSection">
+        <div class="panel">
+          <div class="panel-header"><div class="panel-title">Registrar Entrada</div></div>
+          <form id="entryForm" class="form-grid">
+            <div>
+              <label>Medicamento</label>
+              <select name="medicamento" required></select>
+            </div>
+            <div>
+              <label>Quantidade</label>
+              <input type="number" name="quantidade" min="1" required />
+            </div>
+            <div>
+              <label>Data</label>
+              <input type="date" name="data" required />
+            </div>
+            <div>
+              <label>Número da Nota Fiscal</label>
+              <input type="text" name="nf" />
+            </div>
+            <div>
+              <label>Fornecedor</label>
+              <input type="text" name="fornecedor" />
+            </div>
+            <div>
+              <label>Lote</label>
+              <input type="text" name="lote" />
+            </div>
+            <div>
+              <label>Data de validade</label>
+              <input type="date" name="validade" />
+            </div>
+            <div>
+              <label>Responsável</label>
+              <input type="text" name="responsavel" />
+            </div>
+            <div class="full">
+              <label>Observação</label>
+              <textarea name="observacao"></textarea>
+            </div>
+            <div class="full">
+              <button class="btn primary" type="submit"><i class="fa-solid fa-check"></i> Registrar entrada</button>
+            </div>
+          </form>
+        </div>
+      </section>
+
+      <section class="section" id="saidasSection">
+        <div class="panel">
+          <div class="panel-header"><div class="panel-title">Registrar Saída</div></div>
+          <form id="exitForm" class="form-grid">
+            <div>
+              <label>Medicamento</label>
+              <select name="medicamento" required></select>
+            </div>
+            <div>
+              <label>Quantidade</label>
+              <input type="number" name="quantidade" min="1" required />
+            </div>
+            <div>
+              <label>Data</label>
+              <input type="date" name="data" required />
+            </div>
+            <div>
+              <label>Motivo</label>
+              <input type="text" name="motivo" />
+            </div>
+            <div>
+              <label>Setor / Destino</label>
+              <input type="text" name="destino" />
+            </div>
+            <div>
+              <label>Responsável</label>
+              <input type="text" name="responsavel" />
+            </div>
+            <div class="full">
+              <label>Observação</label>
+              <textarea name="observacao"></textarea>
+            </div>
+            <div class="full">
+              <button class="btn success" type="submit"><i class="fa-solid fa-check"></i> Registrar saída</button>
+            </div>
+          </form>
+        </div>
+      </section>
+
+      <section class="section" id="movimentacoesSection">
+        <div class="panel">
+          <div class="panel-header"><div class="panel-title">Histórico de Movimentações</div></div>
+          <div class="filters">
+            <input id="historySearch" placeholder="Buscar medicamento ou responsável..." />
+            <select id="historyType">
+              <option value="todos">Todos</option>
+              <option value="Entrada">Entradas</option>
+              <option value="Saída">Saídas</option>
+              <option value="Ajuste">Ajustes</option>
+            </select>
+            <select id="historyResponsavel">
+              <option value="todos">Todos os responsáveis</option>
+            </select>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Data</th>
+                  <th>Hora</th>
+                  <th>Medicamento</th>
+                  <th>Tipo</th>
+                  <th>Quantidade</th>
+                  <th>Estoque anterior</th>
+                  <th>Estoque posterior</th>
+                  <th>NF</th>
+                  <th>Lote</th>
+                  <th>Responsável</th>
+                  <th>Observação</th>
+                </tr>
+              </thead>
+              <tbody id="historyTableBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <section class="section" id="validadesSection">
+        <div class="panel">
+          <div class="panel-header"><div class="panel-title">Alertas de Validade</div></div>
+          <div id="validadeTable"></div>
+        </div>
+      </section>
+
+      <section class="section" id="relatoriosSection">
+        <div class="panel">
+          <div class="panel-header"><div class="panel-title">Relatórios</div></div>
+          <div class="grid cards" style="grid-template-columns: repeat(3, minmax(0, 1fr));">
+            <div class="card">
+              <div class="label">Estoque completo</div>
+              <div class="value" id="reportStockCount">0</div>
+              <div class="sub">Medicamentos com status atual</div>
+            </div>
+            <div class="card">
+              <div class="label">Entradas registradas</div>
+              <div class="value" id="reportEntryCount">0</div>
+              <div class="sub">Movimentações de entrada</div>
+            </div>
+            <div class="card">
+              <div class="label">Saídas registradas</div>
+              <div class="value" id="reportExitCount">0</div>
+              <div class="sub">Movimentações de saída</div>
+            </div>
+          </div>
+          <div class="panel" style="margin-top:16px;">
+            <div class="panel-header"><div class="panel-title">Exportação e impressão</div></div>
+            <div class="stat-line">
+              <button class="btn primary" onclick="exportBackup()"><i class="fa-solid fa-download"></i> Exportar Backup</button>
+              <button class="btn ghost" onclick="document.getElementById('backupInput').click()"><i class="fa-solid fa-upload"></i> Importar Backup</button>
+              <button class="btn ghost" onclick="exportCSV('estoque')"><i class="fa-solid fa-file-csv"></i> CSV</button>
+              <button class="btn ghost" onclick="exportExcel('estoque')"><i class="fa-solid fa-file-excel"></i> Excel</button>
+              <button class="btn ghost" onclick="window.print()"><i class="fa-solid fa-print"></i> PDF / Impressão</button>
+              <input id="backupInput" type="file" accept="application/json" hidden onchange="importBackup(event)" />
+            </div>
+          </div>
+          <div class="panel" style="margin-top:16px;">
+            <div class="panel-header"><div class="panel-title">Resumo por categoria</div></div>
+            <div id="reportResumo"></div>
+          </div>
+        </div>
+      </section>
+
+      <section class="section" id="configuracoesSection">
+        <div class="panel">
+          <div class="panel-header"><div class="panel-title">Configurações da Farmácia</div></div>
+          <form id="settingsForm" class="form-grid">
+            <div>
+              <label>Nome da farmácia</label>
+              <input type="text" name="farmaciaNome" />
+            </div>
+            <div>
+              <label>Nome exibido no sistema</label>
+              <input type="text" name="sistemaNome" />
+            </div>
+            <div>
+              <label>Estoque mínimo padrão</label>
+              <input type="number" name="estoqueMinimoPadrao" min="0" />
+            </div>
+            <div>
+              <label>Dias para alerta de validade</label>
+              <input type="number" name="diasAlertaValidade" min="1" />
+            </div>
+            <div>
+              <label>Empresa / Razão social</label>
+              <input type="text" name="empresa" />
+            </div>
+            <div>
+              <label>Contato</label>
+              <input type="text" name="contato" />
+            </div>
+            <div class="full">
+              <button class="btn primary" type="submit"><i class="fa-solid fa-floppy-disk"></i> Salvar configurações</button>
+            </div>
+          </form>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <div class="modal" id="medicineModal">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3 id="medicineModalTitle">Adicionar medicamento</h3>
+        <button class="close-btn" onclick="closeModal('medicineModal')"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+      <form id="medicineForm" class="form-grid">
+        <input type="hidden" name="id" />
+        <div>
+          <label>Nome do medicamento</label>
+          <input type="text" name="nome" required />
+        </div>
+        <div>
+          <label>Código</label>
+          <input type="text" name="codigo" />
+        </div>
+        <div>
+          <label>Categoria</label>
+          <input type="text" name="categoria" />
+        </div>
+        <div>
+          <label>Unidade</label>
+          <input type="text" name="unidade" />
+        </div>
+        <div>
+          <label>Estoque inicial</label>
+          <input type="number" name="estoqueInicial" min="0" />
+        </div>
+        <div>
+          <label>Estoque atual</label>
+          <input type="number" name="estoqueAtual" min="0" />
+        </div>
+        <div>
+          <label>Estoque mínimo</label>
+          <input type="number" name="estoqueMinimo" min="0" />
+        </div>
+        <div>
+          <label>Estoque máximo</label>
+          <input type="number" name="estoqueMaximo" min="0" />
+        </div>
+        <div>
+          <label>Lote</label>
+          <input type="text" name="lote" />
+        </div>
+        <div>
+          <label>Validade</label>
+          <input type="date" name="validade" />
+        </div>
+        <div>
+          <label>Localização</label>
+          <input type="text" name="localizacao" />
+        </div>
+        <div>
+          <label>Tipo</label>
+          <select name="tipo">
+            <option value="medicamento">Medicamento</option>
+            <option value="material">Material</option>
+          </select>
+        </div>
+        <div>
+          <label>Ativo</label>
+          <select name="ativo">
+            <option value="true">Sim</option>
+            <option value="false">Não</option>
+          </select>
+        </div>
+        <div class="full">
+          <label>Observação</label>
+          <textarea name="observacao"></textarea>
+        </div>
+        <div class="full">
+          <button class="btn primary" type="submit"><i class="fa-solid fa-floppy-disk"></i> Salvar medicamento</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div class="modal" id="detailModal">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3>Detalhes do medicamento</h3>
+        <button class="close-btn" onclick="closeModal('detailModal')"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+      <div id="detailContent"></div>
+    </div>
+  </div>
+
+  <div class="modal" id="importModal">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3>Importar planilha</h3>
+        <button class="close-btn" onclick="closeModal('importModal')"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+      <div class="form-grid">
+        <div class="full">
+          <label>Selecione um arquivo Excel (.xlsx, .xls)</label>
+          <input id="excelInput" type="file" accept=".xlsx,.xls" />
+        </div>
+        <div class="full">
+          <button class="btn primary" onclick="importExcelFile()"><i class="fa-solid fa-file-import"></i> Importar</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal" id="adjustModal">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3>Ajustar estoque</h3>
+        <button class="close-btn" onclick="closeModal('adjustModal')"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+      <form id="adjustForm" class="form-grid">
+        <div>
+          <label>Medicamento</label>
+          <select name="medicamento" required></select>
+        </div>
+        <div>
+          <label>Estoque físico encontrado</label>
+          <input type="number" name="estoqueFisico" min="0" required />
+        </div>
+        <div>
+          <label>Motivo do ajuste</label>
+          <input type="text" name="motivo" required />
+        </div>
+        <div>
+          <label>Responsável</label>
+          <input type="text" name="responsavel" required />
+        </div>
+        <div class="full">
+          <button class="btn primary" type="submit"><i class="fa-solid fa-sliders"></i> Registrar ajuste</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div class="toast-stack" id="toastStack"></div>
+
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.1/dist/xlsx.full.min.js"></script>
+  <script>
+    // =========================
+    // ESTADO E DADOS INICIAIS
+    // =========================
+    const STORAGE_KEY = 'farmacia-plus-state-v2';
+    const meses = ['Janeiro','Fevereiro','Março','Abril','Maio','Junho','Julho','Agosto','Setembro','Outubro','Novembro','Dezembro'];
+    const initialMedicamentos = [
+      { nome: 'Adrenalina 1mg/ml Inj.', codigo: 'AD001', categoria: 'Medicamento', unidade: 'unidade', estoqueInicial: 0, estoqueAtual: 0, estoqueMinimo: 5, estoqueMaximo: 60, lote: 'AD-001', validade: '2026-10-10', localizacao: 'A1-01', observacao: '', ativo: true },
+      { nome: 'Aciclovir 200mg comp', codigo: 'AC001', categoria: 'Medicamento', unidade: 'comprimido', estoqueInicial: 0, estoqueAtual: 0, estoqueMinimo: 15, estoqueMaximo: 120, lote: 'AC-001', validade: '2026-08-02', localizacao: 'A1-02', observacao: '', ativo: true },
+      { nome: 'Acido acetilsalicilico (ass) comp', codigo: 'AS001', categoria: 'Medicamento', unidade: 'comprimido', estoqueInicial: 0, estoqueAtual: 0, estoqueMinimo: 20, estoqueMaximo: 180, lote: 'AS-001', validade: '2026-12-20', localizacao: 'A1-03', observacao: '', ativo: true },
+      { nome: 'Ambroxol xarope', codigo: 'AM001', categoria: 'Medicamento', unidade: 'frasco', estoqueInicial: 0, estoqueAtual: 0, estoqueMinimo: 8, estoqueMaximo: 80, lote: 'AM-001', validade: '2026-09-15', localizacao: 'A1-04', observacao: '', ativo: true },
+      { nome: 'Aminofilina 240mg/10ml Inj.', codigo: 'AM002', categoria: 'Medicamento', unidade: 'ampola', estoqueInicial: 0, estoqueAtual: 0, estoqueMinimo: 5, estoqueMaximo: 50, lote: 'AM-002', validade: '2026-07-25', localizacao: 'A1-05', observacao: '', ativo: true },
+      { nome: 'Amiodarona 50mg/ml Inj.', codigo: 'AM003', categoria: 'Medicamento', unidade: 'ampola', estoqueInicial: 0, estoqueAtual: 0, estoqueMinimo: 6, estoqueMaximo: 70, lote: 'AM-003', validade: '2026-11-09', localizacao: 'A1-06', observacao: '', ativo: true },
+      { nome: 'Ampicilina 1Gr', codigo: 'AM004', categoria: 'Antibiótico', unidade: 'frasco', estoqueInicial: 0, estoqueAtual: 0, estoqueMinimo: 8, estoqueMaximo: 90, lote: 'AM-004', validade: '2026-08-22', localizacao: 'A1-07', observacao: '', ativo: true },
+      { nome: 'Anlodipino 5mg comp', codigo: 'AN001', categoria: 'Medicamento', unidade: 'comprimido', estoqueInicial: 0, estoqueAtual: 0, estoqueMinimo: 20, estoqueMaximo: 220, lote: 'AN-001', validade: '2026-10-03', localizacao: 'A2-01', observacao: '', ativo: true },
+      { nome: 'Argirol', codigo: 'AR001', categoria: 'Medicamento', unidade: 'frasco', estoqueInicial: 0, estoqueAtual: 0, estoqueMinimo: 10, estoqueMaximo: 100, lote: 'AR-001', validade: '2026-09-11', localizacao: 'A2-02', observacao: '', ativo: true },
+      { nome: 'Aramin', codigo: 'AR002', categoria: 'Medicamento', unidade: 'ampola', estoqueInicial: 0, estoqueAtual: 0, estoqueMinimo: 6, estoqueMaximo: 70, lote: 'AR-002', validade: '2026-12-18', localizacao: 'A2-03', observacao: '', ativo: true },
+      { nome: 'Atenolol 50mg comp', codigo: 'AT001', categoria: 'Medicamento', unidade: 'comprimido', estoqueInicial: 0, estoqueAtual: 0, estoqueMinimo: 10, estoqueMaximo: 140, lote: 'AT-001', validade: '2026-08-30', localizacao: 'A2-04', observacao: '', ativo: true },
+      { nome: 'Atropina 0,25mg/1ml (Pasmodex) Frc.', codigo: 'AT002', categoria: 'Medicamento', unidade: 'frasco', estoqueInicial: 0, estoqueAtual: 0, estoqueMinimo: 5, estoqueMaximo: 60, lote: 'AT-002', validade: '2026-11-14', localizacao: 'A2-05', observacao: '', ativo: true },
+      { nome: 'Azitromicina comp', codigo: 'AZ001', categoria: 'Antibiótico', unidade: 'comprimido', estoqueInicial: 0, estoqueAtual: 0, estoqueMinimo: 15, estoqueMaximo: 160, lote: 'AZ-001', validade: '2026-09-26', localizacao: 'A2-06', observacao: '', ativo: true },
+      { nome: 'Bicarbonato de sodio amp', codigo: 'BI001', categoria: 'Medicamento', unidade: 'ampola', estoqueInicial: 0, estoqueAtual: 0, estoqueMinimo: 10, estoqueMaximo: 120, lote: 'BI-001', validade: '2026-10-25', localizacao: 'A2-07', observacao: '', ativo: true },
+      { nome: 'Brometo de ipratrópio 0,25mg/ml (Atrovent) Frc.', codigo: 'BR001', categoria: 'Medicamento', unidade: 'frasco', estoqueInicial: 0, estoqueAtual: 0, estoqueMinimo: 5, estoqueMaximo: 60, lote: 'BR-001', validade: '2026-07-19', localizacao: 'A3-01', observacao: '', ativo: true },
+      { nome: 'Bromidrato de fenoterol 5mg/ml (Berotec) Frc.', codigo: 'BR002', categoria: 'Medicamento', unidade: 'frasco', estoqueInicial: 0, estoqueAtual: 0, estoqueMinimo: 6, estoqueMaximo: 80, lote: 'BR-002', validade: '2026-12-06', localizacao: 'A3-02', observacao: '', ativo: true },
+      { nome: 'Buscopan Composto (Hioscina Composta) Inj.', codigo: 'BU001', categoria: 'Medicamento', unidade: 'ampola', estoqueInicial: 0, estoqueAtual: 0, estoqueMinimo: 7, estoqueMaximo: 90, lote: 'BU-001', validade: '2026-08-16', localizacao: 'A3-03', observacao: '', ativo: true },
+      { nome: 'Buscopan Simples 20mg/ml (Hioscina Simples) Inj.', codigo: 'BU002', categoria: 'Medicamento', unidade: 'ampola', estoqueInicial: 0, estoqueAtual: 0, estoqueMinimo: 6, estoqueMaximo: 80, lote: 'BU-002', validade: '2026-11-22', localizacao: 'A3-04', observacao: '', ativo: true },
+      { nome: 'Bupivacaina 5mg/ml com glicose 4ml inj', codigo: 'BU003', categoria: 'Medicamento', unidade: 'ampola', estoqueInicial: 0, estoqueAtual: 0, estoqueMinimo: 5, estoqueMaximo: 50, lote: 'BU-003', validade: '2026-09-03', localizacao: 'A3-05', observacao: '', ativo: true },
+      { nome: 'Carvedilol comp.', codigo: 'CA001', categoria: 'Medicamento', unidade: 'comprimido', estoqueInicial: 0, estoqueAtual: 0, estoqueMinimo: 12, estoqueMaximo: 140, lote: 'CA-001', validade: '2026-10-15', localizacao: 'A3-06', observacao: '', ativo: true },
+      { nome: 'Diazepam 10mg Inj.', codigo: 'DI001', categoria: 'Medicamento', unidade: 'ampola', estoqueInicial: 0, estoqueAtual: 0, estoqueMinimo: 5, estoqueMaximo: 70, lote: 'DI-001', validade: '2026-08-10', localizacao: 'A3-07', observacao: '', ativo: true },
+      { nome: 'Dolantina', codigo: 'DO001', categoria: 'Medicamento', unidade: 'ampola', estoqueInicial: 0, estoqueAtual: 0, estoqueMinimo: 8, estoqueMaximo: 100, lote: 'DO-001', validade: '2026-09-23', localizacao: 'A4-01', observacao: '', ativo: true },
+      { nome: 'Fentanila 0,05mg Inj.', codigo: 'FE001', categoria: 'Medicamento', unidade: 'ampola', estoqueInicial: 0, estoqueAtual: 0, estoqueMinimo: 4, estoqueMaximo: 40, lote: 'FE-001', validade: '2026-08-19', localizacao: 'A4-02', observacao: '', ativo: true },
+      { nome: 'Ketamin 50mg Inj.', codigo: 'KE001', categoria: 'Medicamento', unidade: 'ampola', estoqueInicial: 0, estoqueAtual: 0, estoqueMinimo: 5, estoqueMaximo: 60, lote: 'KE-001', validade: '2026-10-06', localizacao: 'A4-03', observacao: '', ativo: true },
+      { nome: 'Tramal 100mg Inj.', codigo: 'TR001', categoria: 'Medicamento', unidade: 'ampola', estoqueInicial: 0, estoqueAtual: 0, estoqueMinimo: 6, estoqueMaximo: 80, lote: 'TR-001', validade: '2026-12-01', localizacao: 'A4-04', observacao: '', ativo: true },
+      { nome: 'Soro glicosado 250ml', codigo: 'SG001', categoria: 'Soro', unidade: 'unidade', estoqueInicial: 0, estoqueAtual: 0, estoqueMinimo: 15, estoqueMaximo: 180, lote: 'SG-001', validade: '2026-09-28', localizacao: 'B1-01', observacao: '', ativo: true },
+      { nome: 'Soro glicosado 500ml', codigo: 'SG002', categoria: 'Soro', unidade: 'unidade', estoqueInicial: 0, estoqueAtual: 0, estoqueMinimo: 12, estoqueMaximo: 150, lote: 'SG-002', validade: '2026-10-17', localizacao: 'B1-02', observacao: '', ativo: true },
+      { nome: 'Toucas', codigo: 'TO001', categoria: 'Material', unidade: 'unidade', estoqueInicial: 0, estoqueAtual: 0, estoqueMinimo: 40, estoqueMaximo: 300, lote: 'TO-001', validade: '', localizacao: 'C1-01', observacao: '', ativo: true },
+      { nome: 'Tópico', codigo: 'TO002', categoria: 'Material', unidade: 'unidade', estoqueInicial: 0, estoqueAtual: 0, estoqueMinimo: 25, estoqueMaximo: 220, lote: 'TO-002', validade: '', localizacao: 'C1-02', observacao: '', ativo: true },
+      { nome: 'Paracetamol 500mg comp', codigo: 'PA001', categoria: 'Medicamento', unidade: 'comprimido', estoqueInicial: 0, estoqueAtual: 0, estoqueMinimo: 30, estoqueMaximo: 300, lote: 'PA-001', validade: '2026-11-08', localizacao: 'A4-05', observacao: '', ativo: true },
+      { nome: 'Dipirona 500mg comp', codigo: 'DI002', categoria: 'Medicamento', unidade: 'comprimido', estoqueInicial: 0, estoqueAtual: 0, estoqueMinimo: 25, estoqueMaximo: 260, lote: 'DI-002', validade: '2026-09-05', localizacao: 'A4-06', observacao: '', ativo: true },
+      { nome: 'Omeprazol 20mg cap', codigo: 'OM001', categoria: 'Medicamento', unidade: 'cápsula', estoqueInicial: 0, estoqueAtual: 0, estoqueMinimo: 24, estoqueMaximo: 240, lote: 'OM-001', validade: '2026-10-22', localizacao: 'A5-01', observacao: '', ativo: true },
+      { nome: 'Ranitidina 150mg comp', codigo: 'RA001', categoria: 'Medicamento', unidade: 'comprimido', estoqueInicial: 0, estoqueAtual: 0, estoqueMinimo: 20, estoqueMaximo: 220, lote: 'RA-001', validade: '2026-12-14', localizacao: 'A5-02', observacao: '', ativo: true },
+      { nome: 'Cefalexina 500mg cap', codigo: 'CE001', categoria: 'Antibiótico', unidade: 'cápsula', estoqueInicial: 0, estoqueAtual: 0, estoqueMinimo: 18, estoqueMaximo: 200, lote: 'CE-001', validade: '2026-08-04', localizacao: 'A5-03', observacao: '', ativo: true },
+      { nome: 'Ceftriaxona 1g Inj.', codigo: 'CE002', categoria: 'Antibiótico', unidade: 'ampola', estoqueInicial: 0, estoqueAtual: 0, estoqueMinimo: 10, estoqueMaximo: 120, lote: 'CE-002', validade: '2026-07-30', localizacao: 'A5-04', observacao: '', ativo: true },
+      { nome: 'Clonazepam 2mg comp', codigo: 'CL001', categoria: 'Medicamento', unidade: 'comprimido', estoqueInicial: 0, estoqueAtual: 0, estoqueMinimo: 16, estoqueMaximo: 180, lote: 'CL-001', validade: '2026-11-19', localizacao: 'A5-05', observacao: '', ativo: true },
+      { nome: 'Captopril 25mg comp', codigo: 'CA002', categoria: 'Medicamento', unidade: 'comprimido', estoqueInicial: 0, estoqueAtual: 0, estoqueMinimo: 12, estoqueMaximo: 150, lote: 'CA-002', validade: '2026-09-18', localizacao: 'A5-06', observacao: '', ativo: true },
+      { nome: 'Metformina 500mg comp', codigo: 'ME001', categoria: 'Medicamento', unidade: 'comprimido', estoqueInicial: 0, estoqueAtual: 0, estoqueMinimo: 24, estoqueMaximo: 260, lote: 'ME-001', validade: '2026-10-09', localizacao: 'A5-07', observacao: '', ativo: true },
+      { nome: 'Glicose 5% 500ml', codigo: 'GL001', categoria: 'Soro', unidade: 'unidade', estoqueInicial: 0, estoqueAtual: 0, estoqueMinimo: 15, estoqueMaximo: 180, lote: 'GL-001', validade: '2026-08-12', localizacao: 'B1-03', observacao: '', ativo: true },
+      { nome: 'Salbutamol 100mcg Frc.', codigo: 'SA001', categoria: 'Medicamento', unidade: 'frasco', estoqueInicial: 0, estoqueAtual: 0, estoqueMinimo: 8, estoqueMaximo: 100, lote: 'SA-001', validade: '2026-12-10', localizacao: 'A6-01', observacao: '', ativo: true },
+      { nome: 'Hidrocortisona 100mg/ml Inj.', codigo: 'HI001', categoria: 'Medicamento', unidade: 'ampola', estoqueInicial: 0, estoqueAtual: 0, estoqueMinimo: 4, estoqueMaximo: 40, lote: 'HI-001', validade: '2026-07-18', localizacao: 'A6-02', observacao: '', ativo: true },
+      { nome: 'Morfina 10mg/ml Inj.', codigo: 'MO001', categoria: 'Medicamento', unidade: 'ampola', estoqueInicial: 0, estoqueAtual: 0, estoqueMinimo: 4, estoqueMaximo: 50, lote: 'MO-001', validade: '2026-09-29', localizacao: 'A6-03', observacao: '', ativo: true },
+      { nome: 'Norepinefrina 0,2mg/ml', codigo: 'NO001', categoria: 'Medicamento', unidade: 'ampola', estoqueInicial: 0, estoqueAtual: 0, estoqueMinimo: 3, estoqueMaximo: 30, lote: 'NO-001', validade: '2026-10-11', localizacao: 'A6-04', observacao: '', ativo: true },
+      { nome: 'Propranolol 40mg comp', codigo: 'PR001', categoria: 'Medicamento', unidade: 'comprimido', estoqueInicial: 0, estoqueAtual: 0, estoqueMinimo: 12, estoqueMaximo: 140, lote: 'PR-001', validade: '2026-11-05', localizacao: 'A6-05', observacao: '', ativo: true },
+      { nome: 'Povidine 10% Sol.', codigo: 'PO001', categoria: 'Medicamento', unidade: 'frasco', estoqueInicial: 0, estoqueAtual: 0, estoqueMinimo: 6, estoqueMaximo: 100, lote: 'PO-001', validade: '2026-08-07', localizacao: 'A6-06', observacao: '', ativo: true },
+      { nome: 'Lidocaína 2% 50ml', codigo: 'LI001', categoria: 'Medicamento', unidade: 'frasco', estoqueInicial: 0, estoqueAtual: 0, estoqueMinimo: 5, estoqueMaximo: 70, lote: 'LI-001', validade: '2026-09-10', localizacao: 'A6-07', observacao: '', ativo: true },
+      { nome: 'Dexametasona 4mg/ml Inj.', codigo: 'DE001', categoria: 'Medicamento', unidade: 'ampola', estoqueInicial: 0, estoqueAtual: 0, estoqueMinimo: 7, estoqueMaximo: 80, lote: 'DE-001', validade: '2026-10-27', localizacao: 'A7-01', observacao: '', ativo: true },
+      { nome: 'Miconazol 2% Creme', codigo: 'MI001', categoria: 'Medicamento', unidade: 'bisnaga', estoqueInicial: 0, estoqueAtual: 0, estoqueMinimo: 8, estoqueMaximo: 100, lote: 'MI-001', validade: '2026-08-14', localizacao: 'A7-02', observacao: '', ativo: true },
+      { nome: 'Gaze estéril', codigo: 'GA001', categoria: 'Material', unidade: 'unidade', estoqueInicial: 0, estoqueAtual: 0, estoqueMinimo: 20, estoqueMaximo: 220, lote: 'GA-001', validade: '', localizacao: 'C2-01', observacao: '', ativo: true },
+      { nome: 'Algodão esterilizado', codigo: 'AL001', categoria: 'Material', unidade: 'unidade', estoqueInicial: 0, estoqueAtual: 0, estoqueMinimo: 18, estoqueMaximo: 200, lote: 'AL-001', validade: '', localizacao: 'C2-02', observacao: '', ativo: true },
+      { nome: 'Papel filme', codigo: 'PA002', categoria: 'Material', unidade: 'rolo', estoqueInicial: 0, estoqueAtual: 0, estoqueMinimo: 10, estoqueMaximo: 120, lote: 'PA-002', validade: '', localizacao: 'C2-03', observacao: '', ativo: true },
+      { nome: 'Luvas descartáveis', codigo: 'LU001', categoria: 'Material', unidade: 'par', estoqueInicial: 0, estoqueAtual: 0, estoqueMinimo: 40, estoqueMaximo: 400, lote: 'LU-001', validade: '', localizacao: 'C2-04', observacao: '', ativo: true },
+      { nome: 'Máscara cirúrgica', codigo: 'MA001', categoria: 'Material', unidade: 'unidade', estoqueInicial: 0, estoqueAtual: 0, estoqueMinimo: 35, estoqueMaximo: 360, lote: 'MA-001', validade: '', localizacao: 'C2-05', observacao: '', ativo: true }
+    ];
+
+    const initialMovements = [];
+
+    const defaultSettings = {
+      farmaciaNome: 'Farmácia Plus',
+      sistemaNome: 'Farmácia Plus',
+      estoqueMinimoPadrao: 5,
+      diasAlertaValidade: 30,
+      empresa: 'Farmácia Plus Ltda.',
+      contato: '(11) 4002-8922',
+      theme: 'light'
+    };
+
+    let state = loadState();
+    let currentPage = 1;
+    const pageSize = 9;
+    let currentMedicationForDetail = null;
+
+    const elements = {
+      pageTitle: document.getElementById('pageTitle'),
+      stockTableBody: document.getElementById('stockTableBody'),
+      stockPagination: document.getElementById('stockPagination'),
+      medicineTableBody: document.getElementById('medicineTableBody'),
+      materialTableBody: document.getElementById('materialTableBody'),
+      historyTableBody: document.getElementById('historyTableBody'),
+      alertasValidade: document.getElementById('alertasValidade'),
+      validadeTable: document.getElementById('validadeTable'),
+      reportResumo: document.getElementById('reportResumo'),
+      periodSelector: document.getElementById('periodSelector'),
+      periodLabel: document.getElementById('periodLabel'),
+      themeToggle: document.getElementById('themeToggle'),
+      themeBadge: document.getElementById('themeBadge')
+    };
+
+    function makeId(prefix) {
+      return `${prefix}-${Math.random().toString(36).slice(2, 10)}`;
+    }
+
+    function normalizeItem(item, index, fallbackPrefix = 'med') {
+      const categoria = String(item.categoria || '').trim().toLowerCase();
+      return {
+        ...item,
+        id: item.id || `${fallbackPrefix}-${index + 1}`,
+        tipo: item.tipo || (categoria === 'material' ? 'material' : 'medicamento')
+      };
+    }
+
+    function ordenarLista(lista) {
+      return [...lista].sort((a, b) =>
+        a.nome.localeCompare(b.nome, 'pt-BR', { sensitivity: 'base' })
+      );
+    }
+
+    function ordenarEstado() {
+      state.medicamentos.sort((a, b) =>
+        a.nome.localeCompare(b.nome, 'pt-BR', { sensitivity: 'base' })
+      );
+    }
+
+    function loadState() {
+      const stored = localStorage.getItem(STORAGE_KEY);
+      const initialMedicamentosWithIds = initialMedicamentos.map((item, index) => normalizeItem(item, index, 'med'));
+      const initialMovementsWithIds = initialMovements.map((item, index) => ({
+        ...item,
+        id: item.id || `mov-${index + 1}`
+      }));
+      if (stored) {
+        try {
+          const parsed = JSON.parse(stored);
+          return {
+            medicamentos: (parsed.medicamentos || initialMedicamentosWithIds).map((item, index) => normalizeItem(item, index, 'med')),
+            movimentacoes: (parsed.movimentacoes || initialMovementsWithIds).map((item, index) => ({
+              ...item,
+              id: item.id || `mov-${index + 1}`
+            })),
+            settings: { ...defaultSettings, ...(parsed.settings || {}) },
+            selectedPeriod: parsed.selectedPeriod || 'visao-anual'
+          };
+        } catch (error) {
+          console.error(error);
+        }
+      }
+      return {
+        medicamentos: initialMedicamentosWithIds,
+        movimentacoes: initialMovementsWithIds,
+        settings: { ...defaultSettings },
+        selectedPeriod: 'visao-anual'
+      };
+    }
+
+    function saveState() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    }
+
+    function showSection(sectionName) {
+      document.querySelectorAll('.nav-btn').forEach(btn => btn.classList.toggle('active', btn.dataset.section === sectionName));
+      document.querySelectorAll('.section').forEach(section => section.classList.toggle('active', section.id === `${sectionName}Section`));
+      document.getElementById('pageTitle').textContent = sectionName === 'dashboard' ? 'Dashboard' : sectionName === 'estoque' ? 'Estoque' : sectionName === 'medicamentos' ? 'Medicamentos' : sectionName === 'materiais' ? 'Materiais' : sectionName === 'entradas' ? 'Entradas' : sectionName === 'saidas' ? 'Saídas' : sectionName === 'movimentacoes' ? 'Movimentações' : sectionName === 'validades' ? 'Validades' : sectionName === 'relatorios' ? 'Relatórios' : 'Configurações';
+      if (sectionName === 'dashboard') renderDashboard();
+      if (sectionName === 'estoque') renderStockTable();
+      if (sectionName === 'medicamentos') renderMedicines();
+      if (sectionName === 'materiais') renderMaterials();
+      if (sectionName === 'movimentacoes') renderHistory();
+      if (sectionName === 'validades') renderValidade();
+      if (sectionName === 'relatorios') renderReports();
+      if (sectionName === 'configuracoes') populateSettingsForm();
+    }
+
+    function getActiveItems() {
+      return state.medicamentos.filter(item => item.ativo !== false);
+    }
+
+    function getActiveMedicamentos() {
+      return getActiveItems().filter(item => item.tipo !== 'material');
+    }
+
+    function getActiveMaterials() {
+      return getActiveItems().filter(item => item.tipo === 'material');
+    }
+
+    function getItemTypeLabel(tipo) {
+      return tipo === 'material' ? 'Material' : 'Medicamento';
+    }
+
+    function getItemTypeBadge(item) {
+      const type = item.tipo === 'material' ? 'Material' : 'Medicamento';
+      const className = item.tipo === 'material' ? 'badge info' : 'badge success';
+      return `<span class="${className}">${type}</span>`;
+    }
+
+    function getPeriodLabel() {
+      return state.selectedPeriod === 'visao-anual' ? 'Visão anual' : state.selectedPeriod;
+    }
+
+    function getFilteredMovements() {
+      const period = state.selectedPeriod;
+      const currentYear = new Date().getFullYear();
+      return state.movimentacoes.filter(item => {
+        const date = new Date(item.data);
+        if (!date || Number.isNaN(date.getTime())) return true;
+        if (period === 'visao-anual') return date.getFullYear() === currentYear;
+        return meses[date.getMonth()] === period;
+      });
+    }
+
+    function fmtCurrency(value) {
+      return new Intl.NumberFormat('pt-BR').format(value);
+    }
+
+    function fmtDate(value) {
+      if (!value) return '—';
+      const date = new Date(value + 'T00:00:00');
+      return date.toLocaleDateString('pt-BR');
+    }
+
+    function getStatus(medicamento) {
+      if (!medicamento.ativo) return { label: 'Inativo', className: 'status-badge status-zero' };
+      const estoqueAtual = Number(medicamento.estoqueAtual || 0);
+      if (estoqueAtual <= 0) return { label: 'Sem estoque', className: 'status-badge status-zero' };
+      if (estoqueAtual <= Number(medicamento.estoqueMinimo || 0)) return { label: 'Estoque baixo', className: 'status-badge status-low' };
+      return { label: 'Estoque normal', className: 'status-badge status-normal' };
+    }
+
+    function getValidadeStatus(medicamento) {
+      if (!medicamento.validade) return { label: 'Sem validade', className: 'status-badge status-normal' };
+      const today = new Date();
+      const dueDate = new Date(medicamento.validade + 'T00:00:00');
+      const diffDays = Math.ceil((dueDate - today) / (1000 * 60 * 60 * 24));
+      if (diffDays < 0) return { label: 'Vencido', className: 'status-badge status-expired' };
+      if (diffDays <= Number(state.settings.diasAlertaValidade || 30)) return { label: 'Próximo do vencimento', className: 'status-badge status-warning' };
+      return { label: 'Válido', className: 'status-badge status-normal' };
+    }
+
+    function renderDashboard() {
+      const items = getActiveItems();
+      const medicamentos = getActiveMedicamentos();
+      const movements = getFilteredMovements();
+      const entradas = movements.filter(item => item.tipo === 'Entrada').reduce((sum, item) => sum + Number(item.quantidade || 0), 0);
+      const saidas = movements.filter(item => item.tipo === 'Saída').reduce((sum, item) => sum + Number(item.quantidade || 0), 0);
+      const estoqueTotal = items.reduce((sum, item) => sum + Number(item.estoqueAtual || 0), 0);
+      const estoqueBaixo = items.filter(item => Number(item.estoqueAtual || 0) <= Number(item.estoqueMinimo || 0)).length;
+      const vencendo = medicamentos.filter(item => {
+        if (!item.validade) return false;
+        const diff = Math.ceil((new Date(item.validade + 'T00:00:00') - new Date()) / (1000 * 60 * 60 * 24));
+        return diff >= 0 && diff <= Number(state.settings.diasAlertaValidade || 30);
+      }).length;
+
+      document.getElementById('cardTotalProdutos').textContent = items.length;
+      document.getElementById('cardEstoqueTotal').textContent = fmtCurrency(estoqueTotal);
+      document.getElementById('cardEntradas').textContent = fmtCurrency(entradas);
+      document.getElementById('cardSaidas').textContent = fmtCurrency(saidas);
+      document.getElementById('cardEstoqueBaixo').textContent = estoqueBaixo;
+      document.getElementById('cardVencimentos').textContent = vencendo;
+      document.getElementById('periodLabel').textContent = getPeriodLabel();
+
+      renderAlertasValidade();
+      renderCharts();
+    }
+
+    function renderAlertasValidade() {
+      const list = getActiveMedicamentos().filter(item => {
+        if (!item.validade) return false;
+        const diff = Math.ceil((new Date(item.validade + 'T00:00:00') - new Date()) / (1000 * 60 * 60 * 24));
+        return diff <= Number(state.settings.diasAlertaValidade || 30);
+      }).sort((a, b) => new Date(a.validade + 'T00:00:00') - new Date(b.validade + 'T00:00:00'));
+
+      if (!list.length) {
+        elements.alertasValidade.innerHTML = '<div class="empty">Nenhum medicamento está próximo do vencimento no momento.</div>';
+        return;
+      }
+
+      elements.alertasValidade.innerHTML = '<div class="mini-list">' + list.slice(0, 6).map(item => {
+        const diff = Math.ceil((new Date(item.validade + 'T00:00:00') - new Date()) / (1000 * 60 * 60 * 24));
+        return `<div class="mini-item"><strong>${item.nome}</strong><br><small>Lote: ${item.lote || '—'} · Validade: ${fmtDate(item.validade)} · Restam ${diff >= 0 ? diff : 0} dias · Estoque: ${item.estoqueAtual || 0}</small></div>`;
+      }).join('') + '</div>';
+    }
+
+    function renderCharts() {
+      const items = getActiveItems();
+      const movements = getFilteredMovements();
+      const months = meses;
+      const entradasSeries = months.map(month => movements.filter(item => item.tipo === 'Entrada' && new Date(item.data).getMonth() === meses.indexOf(month)).reduce((sum, item) => sum + Number(item.quantidade || 0), 0));
+      const saidasSeries = months.map(month => movements.filter(item => item.tipo === 'Saída' && new Date(item.data).getMonth() === meses.indexOf(month)).reduce((sum, item) => sum + Number(item.quantidade || 0), 0));
+
+      const top = [...items].map(item => ({ name: item.nome, value: movements.filter(m => m.medicamento === item.nome && m.tipo === 'Saída').reduce((sum, m) => sum + Number(m.quantidade || 0), 0) })).sort((a, b) => b.value - a.value).slice(0, 6);
+      const categories = [...new Set(items.map(item => item.categoria || 'Sem categoria'))];
+      const categoryData = categories.map(cat => items.filter(item => (item.categoria || 'Sem categoria') === cat).reduce((sum, item) => sum + Number(item.estoqueAtual || 0), 0));
+      const situationData = [items.filter(item => Number(item.estoqueAtual || 0) > Number(item.estoqueMinimo || 0)).length, items.filter(item => Number(item.estoqueAtual || 0) <= Number(item.estoqueMinimo || 0) && Number(item.estoqueAtual || 0) > 0).length, items.filter(item => Number(item.estoqueAtual || 0) <= 0).length];
+
+      createChart('chartEntradasSaidas', 'bar', { labels: months, datasets: [{ label: 'Entradas', data: entradasSeries, backgroundColor: '#1f6feb' }, { label: 'Saídas', data: saidasSeries, backgroundColor: '#17a673' }] });
+      createChart('chartTopMovements', 'doughnut', { labels: top.map(item => item.name), datasets: [{ data: top.map(item => item.value), backgroundColor: ['#1f6feb', '#17a673', '#f59e0b', '#e74c3c', '#4f46e5', '#0ea5e9'] }] });
+      createChart('chartCategoria', 'pie', { labels: categories, datasets: [{ data: categoryData, backgroundColor: ['#1f6feb', '#17a673', '#f59e0b', '#8b5cf6', '#0ea5e9', '#e74c3c'] }] });
+      createChart('chartSituacao', 'doughnut', { labels: ['Normal', 'Baixo', 'Zerado'], datasets: [{ data: situationData, backgroundColor: ['#17a673', '#f59e0b', '#e74c3c'] }] });
+    }
+
+    function createChart(canvasId, type, config) {
+      const canvas = document.getElementById(canvasId);
+      if (!canvas) return;
+      const ctx = canvas.getContext('2d');
+      if (window[canvasId + '_chart']) window[canvasId + '_chart'].destroy();
+      window[canvasId + '_chart'] = new Chart(ctx, {
+        type,
+        data: config,
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: { legend: { labels: { color: getComputedStyle(document.body).getPropertyValue('--text').trim() } } },
+          scales: type === 'bar' ? { y: { ticks: { color: getComputedStyle(document.body).getPropertyValue('--muted').trim() } }, x: { ticks: { color: getComputedStyle(document.body).getPropertyValue('--muted').trim() } } } : {}
+        }
+      });
+    }
+
+    function renderStockTable() {
+      const query = document.getElementById('stockSearch').value.toLowerCase();
+      const filter = document.getElementById('stockFilter').value;
+      const typeFilter = document.getElementById('stockTypeFilter').value;
+      const meds = getActiveItems().filter(item => {
+        const searchable = `${item.nome} ${item.codigo || ''} ${item.lote || ''} ${item.categoria || ''} ${item.localizacao || ''}`.toLowerCase();
+        const matchesQuery = searchable.includes(query);
+        const matchesType = typeFilter === 'todos' || item.tipo === typeFilter;
+        const estoqueAtual = Number(item.estoqueAtual || 0);
+        const minimo = Number(item.estoqueMinimo || 0);
+        let matchesFilter = true;
+        if (filter === 'normal') matchesFilter = estoqueAtual > minimo;
+        if (filter === 'baixo') matchesFilter = estoqueAtual <= minimo && estoqueAtual > 0;
+        if (filter === 'zero') matchesFilter = estoqueAtual <= 0;
+        if (filter === 'proximo') {
+          if (!item.validade || item.tipo === 'material') return false;
+          const diff = Math.ceil((new Date(item.validade + 'T00:00:00') - new Date()) / (1000 * 60 * 60 * 24));
+          matchesFilter = diff >= 0 && diff <= Number(state.settings.diasAlertaValidade || 30);
+        }
+        if (filter === 'vencido') {
+          if (!item.validade || item.tipo === 'material') return false;
+          const diff = Math.ceil((new Date(item.validade + 'T00:00:00') - new Date()) / (1000 * 60 * 60 * 24));
+          matchesFilter = diff < 0;
+        }
+        return matchesQuery && matchesType && matchesFilter;
+      });
+
+      const totalPages = Math.max(1, Math.ceil(meds.length / pageSize));
+      currentPage = Math.min(currentPage, totalPages);
+      const start = (currentPage - 1) * pageSize;
+      const currentItems = meds.slice(start, start + pageSize);
+
+      if (!currentItems.length) {
+        elements.stockTableBody.innerHTML = '<tr><td colspan="8" class="empty">Nenhum item encontrado.</td></tr>';
+        elements.stockPagination.innerHTML = '';
+        return;
+      }
+
+      elements.stockTableBody.innerHTML = currentItems.map(item => {
+        const status = getStatus(item);
+        const validadeStatus = getValidadeStatus(item);
+        return `<tr>
+          <td><strong>${item.nome}</strong><br>${getItemTypeBadge(item)}</td>
+          <td>${fmtCurrency(Number(item.estoqueAtual || 0))}</td>
+          <td>${fmtCurrency(Number(item.estoqueMinimo || 0))}</td>
+          <td>${item.unidade || '—'}</td>
+          <td>${fmtDate(item.validade)}</td>
+          <td>${item.lote || '—'}</td>
+          <td><span class="${status.className}">${status.label}</span><br><span class="${validadeStatus.className}" style="margin-top:6px;display:inline-flex">${validadeStatus.label}</span></td>
+          <td>
+            <button class="btn ghost small" onclick="openDetails('${item.id}')"><i class="fa-solid fa-eye"></i></button>
+            <button class="btn ghost small" onclick="openMedicineModal('${item.id}')"><i class="fa-solid fa-pen"></i></button>
+            <button class="btn ghost small" onclick="openEntryModal('${item.id}')"><i class="fa-solid fa-arrow-down-long"></i></button>
+            <button class="btn ghost small" onclick="openExitModal('${item.id}')"><i class="fa-solid fa-arrow-up-long"></i></button>
+            <button class="btn ghost small" onclick="openAdjustModal('${item.id}')"><i class="fa-solid fa-sliders"></i></button>
+            <button class="btn danger small" onclick="deleteMedicine('${item.id}')"><i class="fa-solid fa-trash"></i></button>
+          </td>
+        </tr>`;
+      }).join('');
+
+      elements.stockPagination.innerHTML = Array.from({ length: totalPages }, (_, i) => `<button class="page-btn ${currentPage === i + 1 ? 'active' : ''}" onclick="goToPage(${i + 1})">${i + 1}</button>`).join('');
+    }
+
+    function goToPage(page) {
+      currentPage = page;
+      renderStockTable();
+    }
+
+    function renderMedicines() {
+      const query = document.getElementById('medicineSearch').value.toLowerCase();
+      const meds = getActiveMedicamentos().filter(item => `${item.nome} ${item.codigo || ''} ${item.categoria || ''}`.toLowerCase().includes(query));
+      elements.medicineTableBody.innerHTML = meds.length ? meds.map(item => {
+        const status = getStatus(item);
+        return `<tr>
+          <td>${item.nome}</td>
+          <td>${item.codigo || '—'}</td>
+          <td>${item.categoria || '—'}</td>
+          <td>${fmtCurrency(Number(item.estoqueAtual || 0))}</td>
+          <td>${fmtCurrency(Number(item.estoqueMinimo || 0))}</td>
+          <td>${fmtDate(item.validade)}</td>
+          <td><span class="${status.className}">${status.label}</span></td>
+          <td>
+            <button class="btn ghost small" onclick="openMedicineModal('${item.id}')"><i class="fa-solid fa-pen"></i></button>
+            <button class="btn danger small" onclick="deleteMedicine('${item.id}')"><i class="fa-solid fa-trash"></i></button>
+          </td>
+        </tr>`;
+      }).join('') : '<tr><td colspan="8" class="empty">Nenhum medicamento cadastrado.</td></tr>';
+    }
+
+    function renderMaterials() {
+      const query = document.getElementById('materialSearch').value.toLowerCase();
+      const items = getActiveMaterials().filter(item => `${item.nome} ${item.codigo || ''} ${item.categoria || ''}`.toLowerCase().includes(query));
+      elements.materialTableBody.innerHTML = items.length ? items.map(item => {
+        const status = getStatus(item);
+        return `<tr>
+          <td>${item.nome}</td>
+          <td>${item.codigo || '—'}</td>
+          <td>${item.categoria || '—'}</td>
+          <td>${fmtCurrency(Number(item.estoqueAtual || 0))}</td>
+          <td>${fmtCurrency(Number(item.estoqueMinimo || 0))}</td>
+          <td>${fmtDate(item.validade)}</td>
+          <td><span class="${status.className}">${status.label}</span></td>
+          <td>
+            <button class="btn ghost small" onclick="openMedicineModal('${item.id}')"><i class="fa-solid fa-pen"></i></button>
+            <button class="btn danger small" onclick="deleteMedicine('${item.id}')"><i class="fa-solid fa-trash"></i></button>
+          </td>
+        </tr>`;
+      }).join('') : '<tr><td colspan="8" class="empty">Nenhum material cadastrado.</td></tr>';
+    }
+
+    function renderHistory() {
+      const search = document.getElementById('historySearch').value.toLowerCase();
+      const tipo = document.getElementById('historyType').value;
+      const responsavel = document.getElementById('historyResponsavel').value;
+      const filtered = state.movimentacoes.filter(item => {
+        const matchesSearch = `${item.medicamento} ${item.responsavel || ''}`.toLowerCase().includes(search);
+        const matchesType = tipo === 'todos' || item.tipo === tipo;
+        const matchesResponsavel = responsavel === 'todos' || item.responsavel === responsavel;
+        return matchesSearch && matchesType && matchesResponsavel;
+      }).sort((a, b) => new Date(b.data + 'T' + b.hora) - new Date(a.data + 'T' + a.hora));
+
+      elements.historyTableBody.innerHTML = filtered.length ? filtered.map(item => `<tr><td>${fmtDate(item.data)}</td><td>${item.hora}</td><td>${item.medicamento}</td><td>${item.tipo}</td><td>${item.quantidade}</td><td>${item.estoqueAnterior}</td><td>${item.estoquePosterior}</td><td>${item.nf || '—'}</td><td>${item.lote || '—'}</td><td>${item.responsavel || '—'}</td><td>${item.observacao || '—'}</td></tr>`).join('') : '<tr><td colspan="11" class="empty">Nenhuma movimentação registrada.</td></tr>';
+    }
+
+    function renderValidade() {
+      const list = getActiveMedicamentos().filter(item => item.validade).sort((a, b) => new Date(a.validade + 'T00:00:00') - new Date(b.validade + 'T00:00:00'));
+      elements.validadeTable.innerHTML = list.length ? `<div class="table-wrap"><table><thead><tr><th>Medicamento</th><th>Lote</th><th>Validade</th><th>Quantidade</th><th>Dias restantes</th><th>Status</th></tr></thead><tbody>${list.map(item => {
+        const diff = Math.ceil((new Date(item.validade + 'T00:00:00') - new Date()) / (1000 * 60 * 60 * 24));
+        const status = getValidadeStatus(item);
+        return `<tr><td>${item.nome}</td><td>${item.lote || '—'}</td><td>${fmtDate(item.validade)}</td><td>${item.estoqueAtual || 0}</td><td>${diff >= 0 ? diff : 0}</td><td><span class="${status.className}">${status.label}</span></td></tr>`;
+      }).join('')}</tbody></table></div>` : '<div class="empty">Nenhuma validade cadastrada.</div>';
+    }
+
+    function renderReports() {
+      const items = getActiveItems();
+      document.getElementById('reportStockCount').textContent = items.length;
+      document.getElementById('reportEntryCount').textContent = state.movimentacoes.filter(item => item.tipo === 'Entrada').length;
+      document.getElementById('reportExitCount').textContent = state.movimentacoes.filter(item => item.tipo === 'Saída').length;
+
+      const categories = [...new Set(items.map(item => item.categoria || 'Sem categoria'))];
+      const resumen = categories.map(cat => ({ categoria: cat, estoque: items.filter(item => (item.categoria || 'Sem categoria') === cat).reduce((sum, item) => sum + Number(item.estoqueAtual || 0), 0) })).sort((a, b) => b.estoque - a.estoque);
+      elements.reportResumo.innerHTML = resumen.length ? `<div class="mini-list">${resumen.map(item => `<div class="mini-item"><strong>${item.categoria}</strong> · Estoque: ${fmtCurrency(item.estoque)}</div>`).join('')}</div>` : '<div class="empty">Nenhuma categoria cadastrada.</div>';
+    }
+
+    function populateSettingsForm() {
+      const form = document.getElementById('settingsForm');
+      Object.entries(state.settings).forEach(([key, value]) => {
+        const field = form.elements.namedItem(key);
+        if (field) field.value = value;
+      });
+    }
+
+    function populateMedicineForm(item, defaultType = 'medicamento') {
+      const form = document.getElementById('medicineForm');
+      form.reset();
+      if (item) {
+        document.getElementById('medicineModalTitle').textContent = 'Editar item';
+        Object.entries(item).forEach(([key, value]) => {
+          const field = form.elements.namedItem(key);
+          if (field) field.value = value;
+        });
+        form.elements.namedItem('ativo').value = item.ativo === false ? 'false' : 'true';
+        form.elements.namedItem('tipo').value = item.tipo === 'material' ? 'material' : 'medicamento';
+      } else {
+        document.getElementById('medicineModalTitle').textContent = defaultType === 'material' ? 'Adicionar material' : 'Adicionar medicamento';
+        form.elements.namedItem('estoqueAtual').value = 0;
+        form.elements.namedItem('estoqueInicial').value = 0;
+        form.elements.namedItem('estoqueMinimo').value = Number(state.settings.estoqueMinimoPadrao || 5);
+        form.elements.namedItem('ativo').value = 'true';
+        form.elements.namedItem('tipo').value = defaultType === 'material' ? 'material' : 'medicamento';
+      }
+    }
+
+    function openMedicineModal(id = null, defaultType = 'medicamento') {
+      const item = id ? state.medicamentos.find(m => m.id === id) : null;
+      populateMedicineForm(item, defaultType);
+      document.getElementById('medicineModal').classList.add('open');
+    }
+
+    function closeModal(id) {
+      document.getElementById(id).classList.remove('open');
+    }
+
+    function openDetails(id) {
+      const item = state.medicamentos.find(m => m.id === id);
+      if (!item) return;
+      currentMedicationForDetail = id;
+      const movements = state.movimentacoes.filter(m => m.medicamento === item.nome);
+      document.getElementById('detailContent').innerHTML = `
+        <div class="form-grid">
+          <div><label>Nome</label><div>${item.nome}</div></div>
+          <div><label>Código</label><div>${item.codigo || '—'}</div></div>
+          <div><label>Estoque atual</label><div>${item.estoqueAtual || 0}</div></div>
+          <div><label>Estoque inicial</label><div>${item.estoqueInicial || 0}</div></div>
+          <div><label>Total de entradas</label><div>${movements.filter(m => m.tipo === 'Entrada').reduce((sum, m) => sum + Number(m.quantidade || 0), 0)}</div></div>
+          <div><label>Total de saídas</label><div>${movements.filter(m => m.tipo === 'Saída').reduce((sum, m) => sum + Number(m.quantidade || 0), 0)}</div></div>
+          <div><label>Estoque mínimo</label><div>${item.estoqueMinimo || 0}</div></div>
+          <div><label>Validade</label><div>${fmtDate(item.validade)}</div></div>
+          <div><label>Lote</label><div>${item.lote || '—'}</div></div>
+          <div><label>Localização</label><div>${item.localizacao || '—'}</div></div>
+          <div class="full"><label>Histórico</label><div class="table-wrap"><table><thead><tr><th>Data</th><th>Tipo</th><th>Qtd.</th><th>Responsável</th><th>Obs.</th></tr></thead><tbody>${movements.slice(0, 8).map(m => `<tr><td>${fmtDate(m.data)}</td><td>${m.tipo}</td><td>${m.quantidade}</td><td>${m.responsavel || '—'}</td><td>${m.observacao || '—'}</td></tr>`).join('')}</tbody></table></div></div>
+        </div>`;
+      document.getElementById('detailModal').classList.add('open');
+    }
+
+    function openEntryModal(id) {
+      const form = document.getElementById('entryForm');
+      const select = form.elements.namedItem('medicamento');
+      select.innerHTML = getActiveItems().map(item => `<option value="${item.id}" ${item.id === id ? 'selected' : ''}>${item.nome} (${getItemTypeLabel(item.tipo)})</option>`).join('');
+      form.elements.namedItem('data').value = new Date().toISOString().slice(0, 10);
+      document.querySelector('#entradasSection').scrollIntoView({ behavior: 'smooth' });
+      showSection('entradas');
+    }
+
+    function openExitModal(id) {
+      const form = document.getElementById('exitForm');
+      const select = form.elements.namedItem('medicamento');
+      select.innerHTML = getActiveItems().map(item => `<option value="${item.id}" ${item.id === id ? 'selected' : ''}>${item.nome} (${getItemTypeLabel(item.tipo)})</option>`).join('');
+      form.elements.namedItem('data').value = new Date().toISOString().slice(0, 10);
+      document.querySelector('#saidasSection').scrollIntoView({ behavior: 'smooth' });
+      showSection('saidas');
+    }
+
+    function openAdjustModal(id) {
+      const med = state.medicamentos.find(m => m.id === id);
+      if (!med) return;
+      const form = document.getElementById('adjustForm');
+      form.elements.namedItem('medicamento').innerHTML = getActiveItems().map(item => `<option value="${item.id}" ${item.id === id ? 'selected' : ''}>${item.nome} (${getItemTypeLabel(item.tipo)})</option>`).join('');
+      form.elements.namedItem('estoqueFisico').value = Number(med.estoqueAtual || 0);
+      form.elements.namedItem('motivo').value = 'Correção de divergência';
+      form.elements.namedItem('responsavel').value = 'Operador';
+      document.getElementById('adjustModal').classList.add('open');
+    }
+
+    function deleteMedicine(id) {
+      if (!confirm('Tem certeza que deseja excluir este item? A exclusão não removerá o histórico de movimentações.')) return;
+      const item = state.medicamentos.find(m => m.id === id);
+      if (!item) return;
+      item.ativo = false;
+      saveState();
+      renderAll();
+      showToast('Item desativado com sucesso.');
+    }
+
+    document.getElementById('medicineForm').addEventListener('submit', function (event) {
+      event.preventDefault();
+      const formData = new FormData(this);
+      const payload = Object.fromEntries(formData.entries());
+      const nome = payload.nome.trim();
+      if (!nome) {
+        showToast('Informe o nome do item.', 'error');
+        return;
+      }
+      const estoqueAtual = Number(payload.estoqueAtual || 0);
+      const estoqueInicial = Number(payload.estoqueInicial || 0);
+      const estoqueMinimo = Number(payload.estoqueMinimo || 0);
+      if (estoqueAtual < 0 || estoqueInicial < 0 || estoqueMinimo < 0) {
+        showToast('Valores negativos não são permitidos.', 'error');
+        return;
+      }
+      const existing = state.medicamentos.find(item => item.id === payload.id);
+      if (existing) {
+        Object.assign(existing, {
+          nome,
+          codigo: payload.codigo,
+          categoria: payload.categoria,
+          unidade: payload.unidade,
+          estoqueInicial,
+          estoqueAtual,
+          estoqueMinimo,
+          estoqueMaximo: Number(payload.estoqueMaximo || 0),
+          lote: payload.lote,
+          validade: payload.validade,
+          localizacao: payload.localizacao,
+          observacao: payload.observacao,
+          ativo: payload.ativo === 'true',
+          tipo: payload.tipo === 'material' ? 'material' : 'medicamento'
+        });
+        showToast('Item editado com sucesso.');
+      } else {
+        const duplicateExists = state.medicamentos.some(item =>
+          item.ativo !== false &&
+          item.nome.localeCompare(nome, 'pt-BR', { sensitivity: 'base' }) === 0
+        );
+        if (duplicateExists) {
+          showToast('Já existe um item com esse nome.', 'error');
+          return;
+        }
+        const newItem = {
+          id: makeId('med'),
+          nome,
+          codigo: payload.codigo,
+          categoria: payload.categoria,
+          unidade: payload.unidade,
+          estoqueInicial,
+          estoqueAtual,
+          estoqueMinimo,
+          estoqueMaximo: Number(payload.estoqueMaximo || 0),
+          lote: payload.lote,
+          validade: payload.validade,
+          localizacao: payload.localizacao,
+          observacao: payload.observacao,
+          ativo: payload.ativo === 'true',
+          tipo: payload.tipo === 'material' ? 'material' : 'medicamento'
+        };
+        state.medicamentos.push(newItem);
+        showToast('Item cadastrado com sucesso.');
+      }
+      saveState();
+      renderAll();
+      closeModal('medicineModal');
+    });
+
+    document.getElementById('entryForm').addEventListener('submit', function (event) {
+      event.preventDefault();
+      const form = new FormData(this);
+      const payload = Object.fromEntries(form.entries());
+      const medId = payload.medicamento;
+      const med = state.medicamentos.find(item => item.id === medId);
+      const qty = Number(payload.quantidade || 0);
+      if (!med) return showToast('Selecione um item.', 'error');
+      if (!Number.isFinite(qty) || qty <= 0) return showToast('Quantidade inválida.', 'error');
+      const estoqueAnterior = Number(med.estoqueAtual || 0);
+      med.estoqueAtual = estoqueAnterior + qty;
+      state.movimentacoes.unshift({
+        id: makeId('mov'),
+        data: payload.data || new Date().toISOString().slice(0, 10),
+        hora: new Date().toTimeString().slice(0, 5),
+        medicamento: med.nome,
+        tipo: 'Entrada',
+        quantidade: qty,
+        estoqueAnterior,
+        estoquePosterior: med.estoqueAtual,
+        nf: payload.nf || '',
+        lote: payload.lote || med.lote || '',
+        responsavel: payload.responsavel || '',
+        observacao: payload.observacao || ''
+      });
+      saveState();
+      renderAll();
+      this.reset();
+      showToast('Entrada registrada com sucesso.');
+    });
+
+    document.getElementById('exitForm').addEventListener('submit', function (event) {
+      event.preventDefault();
+      const form = new FormData(this);
+      const payload = Object.fromEntries(form.entries());
+      const medId = payload.medicamento;
+      const med = state.medicamentos.find(item => item.id === medId);
+      const qty = Number(payload.quantidade || 0);
+      if (!med) return showToast('Selecione um medicamento.', 'error');
+      if (!Number.isFinite(qty) || qty <= 0) return showToast('Quantidade inválida.', 'error');
+      const estoqueAnterior = Number(med.estoqueAtual || 0);
+      if (qty > estoqueAnterior) return showToast('Não há estoque suficiente para esta saída.', 'error');
+      med.estoqueAtual = estoqueAnterior - qty;
+      state.movimentacoes.unshift({
+        id: makeId('mov'),
+        data: payload.data || new Date().toISOString().slice(0, 10),
+        hora: new Date().toTimeString().slice(0, 5),
+        medicamento: med.nome,
+        tipo: 'Saída',
+        quantidade: qty,
+        estoqueAnterior,
+        estoquePosterior: med.estoqueAtual,
+        nf: '',
+        lote: med.lote || '',
+        responsavel: payload.responsavel || '',
+        observacao: payload.observacao || `Motivo: ${payload.motivo || ''} · Destino: ${payload.destino || ''}`
+      });
+      saveState();
+      renderAll();
+      this.reset();
+      showToast('Saída registrada com sucesso.');
+    });
+
+    document.getElementById('settingsForm').addEventListener('submit', function (event) {
+      event.preventDefault();
+      const form = new FormData(this);
+      const data = Object.fromEntries(form.entries());
+      state.settings = { ...state.settings, ...data, estoqueMinimoPadrao: Number(data.estoqueMinimoPadrao || 0), diasAlertaValidade: Number(data.diasAlertaValidade || 30) };
+      saveState();
+      renderAll();
+      showToast('Configurações salvas com sucesso.');
+    });
+
+    document.getElementById('adjustForm').addEventListener('submit', function (event) {
+      event.preventDefault();
+      const form = new FormData(this);
+      const payload = Object.fromEntries(form.entries());
+      const med = state.medicamentos.find(item => item.id === payload.medicamento);
+      if (!med) return showToast('Selecione um item.', 'error');
+      const estoqueAtualSistema = Number(med.estoqueAtual || 0);
+      const estoqueFisico = Number(payload.estoqueFisico || 0);
+      if (!Number.isFinite(estoqueFisico) || estoqueFisico < 0) return showToast('Estoque físico inválido.', 'error');
+      const diff = estoqueFisico - estoqueAtualSistema;
+      state.movimentacoes.unshift({
+        id: makeId('mov'),
+        data: new Date().toISOString().slice(0, 10),
+        hora: new Date().toTimeString().slice(0, 5),
+        medicamento: med.nome,
+        tipo: 'Ajuste',
+        quantidade: Math.abs(diff),
+        estoqueAnterior: estoqueAtualSistema,
+        estoquePosterior: estoqueFisico,
+        nf: '',
+        lote: med.lote || '',
+        responsavel: payload.responsavel || '',
+        observacao: `Ajuste de estoque - ${payload.motivo || ''}`
+      });
+      med.estoqueAtual = Math.max(0, estoqueFisico);
+      saveState();
+      renderAll();
+      closeModal('adjustModal');
+      showToast('Estoque ajustado com sucesso.');
+    });
+
+    document.getElementById('periodSelector').addEventListener('change', function () {
+      state.selectedPeriod = this.value;
+      saveState();
+      renderAll();
+    });
+
+    document.getElementById('themeToggle').addEventListener('click', function () {
+      document.body.classList.toggle('dark');
+      state.settings.theme = document.body.classList.contains('dark') ? 'dark' : 'light';
+      saveState();
+      elements.themeBadge.textContent = state.settings.theme === 'dark' ? 'Escuro' : 'Claro';
+      this.innerHTML = state.settings.theme === 'dark' ? '<i class="fa-solid fa-sun"></i> Alternar tema' : '<i class="fa-solid fa-moon"></i> Alternar tema';
+      showToast('Tema atualizado.');
+    });
+
+    document.getElementById('stockSearch').addEventListener('input', renderStockTable);
+    document.getElementById('stockFilter').addEventListener('change', renderStockTable);
+    document.getElementById('stockTypeFilter').addEventListener('change', renderStockTable);
+    document.getElementById('medicineSearch').addEventListener('input', renderMedicines);
+    document.getElementById('materialSearch').addEventListener('input', renderMaterials);
+    document.getElementById('globalSearch').addEventListener('input', function () {
+      const value = this.value.toLowerCase();
+      document.getElementById('stockSearch').value = value;
+      document.getElementById('medicineSearch').value = value;
+      document.getElementById('materialSearch').value = value;
+      renderStockTable();
+      renderMedicines();
+      renderMaterials();
+    });
+    document.getElementById('historySearch').addEventListener('input', renderHistory);
+    document.getElementById('historyType').addEventListener('change', renderHistory);
+    document.getElementById('historyResponsavel').addEventListener('change', renderHistory);
+
+    document.querySelectorAll('.nav-btn').forEach(btn => btn.addEventListener('click', () => showSection(btn.dataset.section)));
+
+    function renderAll() {
+      ordenarEstado();
+      populateSelects();
+      renderDashboard();
+      renderStockTable();
+      renderMedicines();
+      renderMaterials();
+      renderHistory();
+      renderValidade();
+      renderReports();
+      populateSettingsForm();
+      populateTheme();
+      elements.periodSelector.value = state.selectedPeriod;
+      elements.periodLabel.textContent = getPeriodLabel();
+    }
+
+    function populateSelects() {
+      const items = getActiveItems();
+      const entrySelect = document.querySelector('#entryForm select[name="medicamento"]');
+      const exitSelect = document.querySelector('#exitForm select[name="medicamento"]');
+      if (entrySelect) entrySelect.innerHTML = items.map(item => `<option value="${item.id}">${item.nome} (${getItemTypeLabel(item.tipo)})</option>`).join('');
+      if (exitSelect) exitSelect.innerHTML = items.map(item => `<option value="${item.id}">${item.nome} (${getItemTypeLabel(item.tipo)})</option>`).join('');
+      const responsaveis = [...new Set(state.movimentacoes.map(item => item.responsavel).filter(Boolean))];
+      const historySelect = document.getElementById('historyResponsavel');
+      if (historySelect) {
+        historySelect.innerHTML = '<option value="todos">Todos os responsáveis</option>' + responsaveis.map(item => `<option value="${item}">${item}</option>`).join('');
+      }
+    }
+
+    function showToast(message, type = 'success') {
+      const toast = document.createElement('div');
+      toast.className = `toast ${type}`;
+      toast.innerHTML = `<i class="fa-solid ${type === 'error' ? 'fa-circle-exclamation' : 'fa-circle-check'}"></i> ${message}`;
+      document.getElementById('toastStack').appendChild(toast);
+      setTimeout(() => toast.remove(), 2600);
+    }
+
+    function populateTheme() {
+      const dark = state.settings.theme === 'dark';
+      document.body.classList.toggle('dark', dark);
+      elements.themeBadge.textContent = dark ? 'Escuro' : 'Claro';
+      elements.themeToggle.innerHTML = dark ? '<i class="fa-solid fa-sun"></i> Alternar tema' : '<i class="fa-solid fa-moon"></i> Alternar tema';
+    }
+
+    function exportBackup() {
+      const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement('a');
+      link.href = url;
+      link.download = `backup-farmacia-${new Date().toISOString().slice(0, 10)}.json`;
+      link.click();
+      URL.revokeObjectURL(url);
+      showToast('Backup realizado com sucesso.');
+    }
+
+    function importBackup(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = function (e) {
+        try {
+          const parsed = JSON.parse(e.target.result);
+          state = { ...loadState(), ...parsed, settings: { ...defaultSettings, ...(parsed.settings || {}) }, medicamentos: parsed.medicamentos || state.medicamentos, movimentacoes: parsed.movimentacoes || state.movimentacoes };
+          saveState();
+          renderAll();
+          showToast('Backup importado com sucesso.');
+        } catch (error) {
+          showToast('Arquivo inválido.', 'error');
+        }
+      };
+      reader.readAsText(file);
+    }
+
+    async function importExcelFile() {
+      const input = document.getElementById('excelInput');
+      const file = input.files[0];
+      if (!file) return showToast('Selecione um arquivo.', 'error');
+      try {
+        const data = await file.arrayBuffer();
+        const workbook = XLSX.read(data, { type: 'array' });
+        const sheetName = workbook.SheetNames[0];
+        const sheet = workbook.Sheets[sheetName];
+        const rows = XLSX.utils.sheet_to_json(sheet, { defval: '' });
+        rows.forEach(row => {
+          const nome = row.Medicamento || row['Medicamento'] || row.nome || '';
+          if (!nome) return;
+          const existing = state.medicamentos.find(item => item.nome.localeCompare(String(nome), 'pt-BR', { sensitivity: 'base' }) === 0);
+          if (existing) {
+            existing.codigo = row.Código || existing.codigo || '';
+            existing.estoqueAtual = Number(existing.estoqueAtual || 0) + Number(row['Est. Atual'] || row['Estoque atual'] || 0);
+            existing.validade = row.Venc || row['Venc.'] || existing.validade || '';
+            existing.lote = row.Lote || row.lote || existing.lote || '';
+            existing.estoqueInicial = Number(row['Est. Inicial'] || row['Estoque inicial'] || existing.estoqueInicial || 0);
+          } else {
+            state.medicamentos.push({
+              id: makeId('med'),
+              nome: String(nome),
+              codigo: row.Código || '',
+              categoria: row.Categoria || 'Medicamento',
+              unidade: row.Unidade || 'unidade',
+              estoqueInicial: Number(row['Est. Inicial'] || row['Estoque inicial'] || 0),
+              estoqueAtual: Number(row['Est. Atual'] || row['Estoque atual'] || 0),
+              estoqueMinimo: Number(state.settings.estoqueMinimoPadrao || 5),
+              estoqueMaximo: 0,
+              lote: row.Lote || '',
+              validade: row.Venc || row['Venc.'] || '',
+              localizacao: '',
+              observacao: '',
+              ativo: true
+            });
+          }
+        });
+        saveState();
+        renderAll();
+        closeModal('importModal');
+        showToast('Planilha importada com sucesso.');
+      } catch (error) {
+        showToast('Não foi possível importar a planilha.', 'error');
+      }
+    }
+
+    function exportCSV(type) {
+      let rows = [];
+      if (type === 'estoque') {
+        rows = getActiveItems().map(item => [item.nome, getItemTypeLabel(item.tipo), item.estoqueAtual || 0, item.estoqueMinimo || 0, item.unidade || '', item.validade || '', item.lote || '', getStatus(item).label]);
+      }
+      const header = 'Nome,Tipo,Estoque,Mínimo,Unidade,Validade,Lote,Status';
+      const csv = header + '\n' + rows.map(r => r.join(',')).join('\n');
+      const blob = new Blob([csv], { type: 'text/csv' });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement('a');
+      link.href = url;
+      link.download = `relatorio-${type}.csv`;
+      link.click();
+      URL.revokeObjectURL(url);
+      showToast('CSV exportado com sucesso.');
+    }
+
+    function exportExcel(type) {
+      let rows = [];
+      if (type === 'estoque') {
+        rows = getActiveItems().map(item => ({ Nome: item.nome, Tipo: getItemTypeLabel(item.tipo), Estoque: item.estoqueAtual || 0, Mínimo: item.estoqueMinimo || 0, Unidade: item.unidade || '', Validade: item.validade || '', Lote: item.lote || '', Status: getStatus(item).label }));
+      }
+      const worksheet = XLSX.utils.json_to_sheet(rows);
+      const workbook = XLSX.utils.book_new();
+      XLSX.utils.book_append_sheet(workbook, worksheet, 'Estoque');
+      XLSX.writeFile(workbook, `relatorio-${type}.xlsx`);
+      showToast('Excel exportado com sucesso.');
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+      populateTheme();
+      populateSelects();
+      renderAll();
+      lucide.createIcons();
+      if (window.location.search.includes('dark')) document.body.classList.add('dark');
+    });
+
+    function openImportModal() {
+      document.getElementById('importModal').classList.add('open');
+    }
+
+    // =========================
+    // INICIALIZAÇÃO
+    // =========================
+    if (typeof lucide !== 'undefined') {
+      lucide.createIcons();
+    }
+  </script>
+  <script src="https://unpkg.com/lucide@latest"></script>
+</body>
+</html>
